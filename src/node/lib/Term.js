@@ -10,6 +10,8 @@ import Promised from "../../browser/lib/Promised.js"
 import Time from "../../browser/lib/Time.js"
 import Sass from "./Sass.js"
 
+const writeWait = new Int32Array(new SharedArrayBuffer(4))
+
 c.alias.set("success", "{F035}")
 c.alias.set("info", "{F033}")
 c.alias.set("warn", "{F214}")
@@ -489,13 +491,34 @@ export default class Term {
   }
 
   /**
-   * Write output to stdout asynchronously (fire-and-forget).
+   * Write synchronously to stdout, waiting for slow readers as needed.
    *
    * @param {string} output - The string to write.
    * @returns {typeof Term} The Term class for chaining.
    */
   static write(output) {
-    fs.writeSync(1, output)
+    const bytes = Buffer.from(output)
+    let offset = 0
+    let delay = 1
+
+    while(offset < bytes.length) {
+      try {
+        const written = fs.writeSync(1, bytes, offset, bytes.length - offset)
+
+        if(written === 0)
+          throw new Error("stdout write made no progress")
+
+        offset += written
+        delay = 1
+      } catch(error) {
+        if(error.code !== "EAGAIN" && error.code !== "EWOULDBLOCK")
+          throw error
+
+        // Keep writes ordered without spinning while the pipe is full.
+        Atomics.wait(writeWait, 0, 0, delay)
+        delay = Math.min(delay * 2, 16)
+      }
+    }
 
     return this
   }
@@ -751,12 +774,12 @@ export default class Term {
   }
 
   /**
-   * Clear the entire screen and move cursor to the home position.
+   * In interactive terminals, clear the entire screen and move cursor to the home position.
    *
    * @returns {typeof Term} The Term class for chaining.
    */
   static cls() {
-    this.write("\x1b[2J\x1b[H")
+    this.isInteractive && this.write("\x1b[2J\x1b[H")
 
     return this
   }
