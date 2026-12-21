@@ -1,4 +1,9 @@
 import assert from "node:assert/strict"
+import fs from "node:fs"
+import {spawn, spawnSync} from "node:child_process"
+import {once} from "node:events"
+import {buffer} from "node:stream/consumers"
+import {setTimeout as delay} from "node:timers/promises"
 import {describe,it} from "node:test"
 import {stripVTControlCharacters} from "node:util"
 
@@ -426,7 +431,83 @@ describe("Term", () => {
     })
   })
 
+  describe("write", () => {
+    it("resumes inside a UTF-8 character after a short write and EAGAIN", t => {
+      const chunks = []
+      let calls = 0
+
+      t.mock.method(fs, "writeSync", (fd, bytes, offset, length) => {
+        assert.equal(fd, 1)
+        if(++calls === 2)
+          throw Object.assign(new Error("busy"), {code: "EAGAIN"})
+
+        const count = Math.min(2, length)
+        chunks.push(bytes.subarray(offset, offset + count))
+        return count
+      })
+
+      assert.equal(Term.write("a🌍").write(" café"), Term)
+      assert.deepEqual(Buffer.concat(chunks), Buffer.from("a🌍 café"))
+    })
+
+    it("preserves ordered Unicode output when a CI reader stalls", async t => {
+      const module = new URL("../../src/node/lib/Term.js", import.meta.url)
+      const child = spawn(process.execPath, ["--input-type=module", "-e", `
+        import Term from "${module}"
+        Term.cls().write("🌍".repeat(500000))
+        for(let i = 0; i < 1000; i++)
+          Term.write(i + " café\\n")
+        process.exit(0)
+      `], {env: {...process.env, CI: "true"}, timeout: 10000})
+
+      t.after(() => {
+        if(child.exitCode === null && child.signalCode === null)
+          child.kill()
+      })
+
+      const closed = once(child, "close")
+      const errors = buffer(child.stderr)
+
+      // Wait for output before stalling so startup time cannot mask backpressure.
+      await Promise.race([once(child.stdout, "readable"), closed])
+      await delay(100)
+      const output = await buffer(child.stdout)
+      const [status] = await closed
+
+      assert.equal(status, 0, (await errors).toString())
+      const lines = Array.from({length: 1000}, (_, i) => i + " café\n")
+      const expected = Buffer.from("🌍".repeat(500000) + lines.join(""))
+      assert.equal(output.length, expected.length)
+      assert.ok(output.equals(expected))
+    })
+
+    it("propagates permanent errors", t => {
+      const error = Object.assign(new Error("broken pipe"), {code: "EPIPE"})
+      t.mock.method(fs, "writeSync", () => { throw error })
+      assert.throws(() => Term.write("hello"), e => e === error)
+    })
+  })
+
   describe("cls", () => {
+    for(const [tty, ci, expected] of [
+      [true, "", "\x1b[2J\x1b[H"],
+      [true, "true", ""],
+      [false, "", ""]
+    ]) {
+      it(`handles tty=${tty} and CI=${ci}`, () => {
+        // Each process gets a fresh isInteractive cache.
+        const module = new URL("../../src/node/lib/Term.js", import.meta.url)
+        const result = spawnSync(process.execPath, ["--input-type=module", "-e", `
+          import Term from "${module}"
+          process.stdout.isTTY = ${tty}
+          Term.cls().write("hello")
+        `], {env: {...process.env, CI: ci}, encoding: "utf8"})
+
+        assert.equal(result.status, 0, result.stderr)
+        assert.equal(result.stdout, expected + "hello")
+      })
+    }
+
     it("returns Term class for chaining", () => {
       assert.equal(typeof Term.cls, "function")
       assert.equal(Term.cls(), Term)
