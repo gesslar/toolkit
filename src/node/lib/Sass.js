@@ -26,11 +26,14 @@ export default class Sass extends BrowserSass {
    * @param {boolean} [nerdMode] - Whether to include detailed stack trace
    */
   report(nerdMode=false) {
-    Term.group(
+    // The label goes through Term.error so the whole report lands on stderr;
+    // a group's own label is printed to stdout.
+    Term.error(
       "\r\n" +
       `${Term.terminalBracket(["error", "Something Went Wrong"])}\n` +
       this.trace.join("\n")
     )
+    Term.group()
 
     if(nerdMode) {
       Term.error(
