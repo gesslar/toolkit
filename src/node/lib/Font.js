@@ -96,7 +96,6 @@ export default class Font {
    *
    * @param {string} fontName - The font name to clean.
    * @returns {string} The font name without style suffixes.
-   * @private
    */
   static #stripStyles(fontName) {
     return fontName.replace(/[_-]?(Bold|Italic|Regular|Light|Medium|SemiBold|Black|Thin|ExtraLight|ExtraBold|Heavy)(Italic)?$/i, "").trim()
@@ -108,7 +107,6 @@ export default class Font {
    * @param {string} fontName - The font name to test.
    * @param {Array<RegExp>} tests - Array of regex patterns to match against.
    * @returns {boolean} True if the font name matches any pattern.
-   * @private
    */
   static #isNerdFontName(fontName, tests) {
     return tests.some(e => e.test(fontName))
@@ -118,7 +116,6 @@ export default class Font {
    * Finds Nerd Fonts on Windows by scanning system and user font directories.
    *
    * @returns {Promise<Array<string>>} Array of Nerd Font family names.
-   * @private
    */
   static async #findNerdFontsWindows() {
     const fontDirs = [
@@ -158,7 +155,6 @@ export default class Font {
    * Finds Nerd Fonts on macOS by scanning system and user font directories.
    *
    * @returns {Promise<Array<string>>} Array of Nerd Font family names.
-   * @private
    */
   static async #findNerdFontsMac() {
     const fontDirs = [
@@ -191,7 +187,6 @@ export default class Font {
    * Finds Nerd Fonts on Linux using the fc-list command.
    *
    * @returns {Promise<Array<string>>} Array of Nerd Font family names.
-   * @private
    */
   static async #findNerdFontsLinux() {
     try {
@@ -226,7 +221,6 @@ export default class Font {
    *
    * @param {Array<FileObject>} fileObjects - Array of FileObject instances representing font files.
    * @returns {Array<string>} Sorted array of unique Nerd Font family names.
-   * @private
    */
   static #identifyNerdFonts(fileObjects) {
     const nerdFonts = new Set()

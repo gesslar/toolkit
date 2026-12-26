@@ -47,39 +47,39 @@ export default class Term {
     /**
      * Log an informational message.
      *
-     * @param {...unknown} [arg] - Values to log.
+     * @param {...unknown} arg - Values to log.
      */
-    static log(...arg?: unknown[]): void;
+    static log(...arg: unknown[]): void;
     /**
      * Log an informational message.
      *
-     * @param {...unknown} [arg] - Values to log.
+     * @param {...unknown} arg - Values to log.
      */
-    static info(...arg?: unknown[]): void;
+    static info(...arg: unknown[]): void;
     /**
      * Log a warning message.
      *
-     * @param {...unknown} [arg] - Warning text / object.
+     * @param {...unknown} arg - Warning text / object.
      */
-    static warn(...arg?: unknown[]): void;
+    static warn(...arg: unknown[]): void;
     /**
      * Log an error message (plus optional details).
      *
-     * @param {...unknown} [arg] - Values to log.
+     * @param {...unknown} arg - Values to log.
      */
-    static error(...arg?: unknown[]): void;
+    static error(...arg: unknown[]): void;
     /**
      * Log a debug message (no-op unless console.debug provided/visible by env).
      *
-     * @param {...unknown} [arg] - Values to log.
+     * @param {...unknown} arg - Values to log.
      */
-    static debug(...arg?: unknown[]): void;
+    static debug(...arg: unknown[]): void;
     /**
      * Start a console group for indented output.
      *
-     * @param {...unknown} [arg] - Optional group label.
+     * @param {...unknown} arg - Optional group label.
      */
-    static group(...arg?: unknown[]): void;
+    static group(...arg: unknown[]): void;
     /**
      * End the current console group.
      */
@@ -252,7 +252,7 @@ export default class Term {
      */
     static clearLines(num: number): typeof Term;
     /**
-     * Write output to stdout asynchronously (fire-and-forget).
+     * Write synchronously to stdout, waiting for slow readers as needed.
      *
      * @param {string} output - The string to write.
      * @returns {typeof Term} The Term class for chaining.
@@ -330,7 +330,7 @@ export default class Term {
      */
     static restoreScreen(): typeof Term;
     /**
-     * Clear the entire screen and move cursor to the home position.
+     * In interactive terminals, clear the entire screen and move cursor to the home position.
      *
      * @returns {typeof Term} The Term class for chaining.
      */

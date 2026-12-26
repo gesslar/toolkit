@@ -21,9 +21,9 @@ export default class Sass extends Error {
      * Creates a new Sass instance.
      *
      * @param {string} message - The error message
-     * @param {...unknown} [arg] - Additional arguments passed to parent Error constructor
+     * @param {...unknown} arg - Additional arguments passed to parent Error constructor
      */
-    constructor(message: string, ...arg?: unknown[]);
+    constructor(message: string, ...arg: unknown[]);
     /**
      * Gets the error trace array.
      *

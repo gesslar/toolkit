@@ -191,19 +191,19 @@ export default class Collection {
      * Maps an object using a transformer function
      *
      * @param {object} original The original object
-     * @param {function(unknown): unknown} transformer The transformer function
+     * @param {(key: string, value: unknown) => unknown} transformer The transformer function, called with each key and its value
      * @param {boolean} mutate Whether to mutate the original object
      * @returns {Promise<object>} The mapped object
      */
-    static mapObject(original: object, transformer: Function, mutate?: boolean): Promise<object>;
+    static mapObject(original: object, transformer: (key: string, value: unknown) => unknown, mutate?: boolean): Promise<object>;
     /**
      * Allocates an object from a source array and a spec array or function.
      *
      * @param {Array<unknown>} source The source array
-     * @param {Array<unknown>|function(Array<unknown>): Promise<Array<unknown>>|Array<unknown>} spec The spec array or function
+     * @param {Array<unknown>|((arg0: Array<unknown>) => Promise<Array<unknown>>|Array<unknown>)} spec The spec array or function
      * @returns {Promise<object>} The allocated object
      */
-    static allocateObject(source: Array<unknown>, spec: Array<unknown> | Function): Promise<object>;
+    static allocateObject(source: Array<unknown>, spec: Array<unknown> | ((arg0: Array<unknown>) => Promise<Array<unknown>> | Array<unknown>)): Promise<object>;
     /**
      * Trims falsy values from both ends of an array (in-place).
      * Optionally preserves specific falsy values.

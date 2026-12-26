@@ -383,7 +383,6 @@ export default class DirectoryObject extends FS {
   /**
    * Resolves the link kind at this path.
    *
-   * @private
    * @returns {Promise<"none"|"symbolic"|null>} The link kind
    */
   async #directoryLinkType() {
@@ -505,7 +504,6 @@ export default class DirectoryObject extends FS {
    * symlinks (where the target does not exist) are categorized as files
    * so they can be unlinked.
    *
-   * @private
    * @param {Array<import("node:fs").Dirent>} dirents - Directory entries to categorize
    * @returns {Promise<{files: Array<FileObject>, directories: Array<DirectoryObject>}>} Categorized entries
    */
@@ -673,7 +671,6 @@ export default class DirectoryObject extends FS {
    * result cannot escape. An absolute path already inside this directory is
    * kept as-is.
    *
-   * @private
    * @param {string} supplied - The path to resolve under this directory
    * @returns {string} The absolute path of the child
    */

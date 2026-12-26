@@ -984,7 +984,7 @@ class Glog {
   /**
    * Get access to the colours template function for instance usage
    *
-   * @returns {import('@gesslar/colours')} The colours template function from \@gesslar/colours
+   * @returns {typeof c} The colours template function from \@gesslar/colours
    */
   get colours() {
     return c

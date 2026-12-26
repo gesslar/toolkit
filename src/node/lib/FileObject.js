@@ -341,7 +341,6 @@ export default class FileObject extends FS {
   /**
    * Resolves the link kind at this path.
    *
-   * @private
    * @returns {Promise<"none"|"symbolic"|"broken"|"hard"|null>} The link kind
    */
   async #fileLinkType() {

@@ -106,7 +106,7 @@ export default class Term {
   /**
    * Log an informational message.
    *
-   * @param {...unknown} [arg] - Values to log.
+   * @param {...unknown} arg - Values to log.
    */
   static log(...arg) {
     console.log(...arg)
@@ -115,7 +115,7 @@ export default class Term {
   /**
    * Log an informational message.
    *
-   * @param {...unknown} [arg] - Values to log.
+   * @param {...unknown} arg - Values to log.
    */
   static info(...arg) {
     console.info(...arg)
@@ -124,7 +124,7 @@ export default class Term {
   /**
    * Log a warning message.
    *
-   * @param {...unknown} [arg] - Warning text / object.
+   * @param {...unknown} arg - Warning text / object.
    */
   static warn(...arg) {
     console.warn(...arg)
@@ -133,7 +133,7 @@ export default class Term {
   /**
    * Log an error message (plus optional details).
    *
-   * @param {...unknown} [arg] - Values to log.
+   * @param {...unknown} arg - Values to log.
    */
   static error(...arg) {
     console.error(...arg)
@@ -142,7 +142,7 @@ export default class Term {
   /**
    * Log a debug message (no-op unless console.debug provided/visible by env).
    *
-   * @param {...unknown} [arg] - Values to log.
+   * @param {...unknown} arg - Values to log.
    */
   static debug(...arg) {
     console.debug(...arg)
@@ -151,7 +151,7 @@ export default class Term {
   /**
    * Start a console group for indented output.
    *
-   * @param {...unknown} [arg] - Optional group label.
+   * @param {...unknown} arg - Optional group label.
    */
   static group(...arg) {
     console.group(...arg)

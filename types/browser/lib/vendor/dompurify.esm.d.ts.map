@@ -1,1 +1,1 @@
-{"version":3,"file":"dompurify.esm.d.ts","sourceRoot":"","sources":["../../../../src/browser/lib/vendor/dompurify.esm.js"],"names":[],"mappings":"AAAA,2LAA2L;AAw+C3L,QAAA,IAAI,MAAM;;;;;;;;;;;;;CAAoB,CAAA;AAE9B,OAAO,EAAC,MAAM,IAAI,OAAO,EAAC,CAAA"}
+{"version":3,"file":"dompurify.esm.d.ts","sources":["../../../../src/browser/lib/vendor/dompurify.esm.js"],"names":[],"mappings":"AAAA,2LAA2L;AAw+C3L,QAAA,IAAI,MAAM;;;;;;;;;;;;;CAAoB,CAAA;AAE9B,OAAO,EAAC,MAAM,IAAI,OAAO,EAAC,CAAA"}
