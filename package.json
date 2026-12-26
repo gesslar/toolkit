@@ -58,7 +58,6 @@
     "node": ">=24"
   },
   "scripts": {
-    "preinstall": "node ./scripts/check-node-version.mjs",
     "types": "node -e \"require('fs').rmSync('types',{recursive:true,force:true});\" && tsc -p tsconfig.types.json",
     "vendor:build": "node scripts/vendor-build.js",
     "prepack": "npm run types && npm run vendor:build",
