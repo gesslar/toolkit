@@ -167,13 +167,6 @@ export default class FileObject extends FS {
      */
     canWrite(): Promise<boolean>;
     /**
-     * Resolves the link kind at this path.
-     *
-     * @private
-     * @returns {Promise<"none"|"symbolic"|"broken"|"hard"|null>} The link kind
-     */
-    private #fileLinkType;
-    /**
      * Determines the size of a file.
      *
      * @returns {Promise<number?>} - The size of the file or null, if it doesn't exist.

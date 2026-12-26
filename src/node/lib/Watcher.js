@@ -96,7 +96,6 @@ export default class Watcher {
    * round. Runs separately from the event loop so events keep draining
    * while it waits.
    *
-   * @private
    * @param {FileObject|DirectoryObject} target - The watched target
    * @param {{busy: boolean, pending: boolean}} state - The target's state
    * @param {number} debounceMs - Quiet interval in milliseconds

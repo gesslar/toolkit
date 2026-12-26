@@ -50,7 +50,6 @@ export default class Cache {
    * Used when files are modified or when cache consistency needs to be
    * maintained.
    *
-   * @private
    * @param {FileObject} file - The file object to remove from cache
    * @returns {undefined}
    */
@@ -64,7 +63,6 @@ export default class Cache {
    * optionally parses it, using mtime-based invalidation to serve cached
    * results when possible.
    *
-   * @private
    * @param {FileObject} fileObject - The file object to load
    * @param {CacheDataType} kind - Whether to return "raw" text or
    *   "structured" parsed data
@@ -107,7 +105,6 @@ export default class Cache {
    * stamped with the new mtime but still holding the previous revision's
    * data, and happily return it as fresh.
    *
-   * @private
    * @param {FileObject} fileObject - The file object to resolve
    * @param {Date} lastModified - The file's current modification time
    * @param {string} encoding - The encoding to read the file with
@@ -141,7 +138,6 @@ export default class Cache {
   /**
    * Reads a file from disk and publishes it as a cache record.
    *
-   * @private
    * @param {FileObject} fileObject - The file object to read
    * @param {Date} lastModified - The modification time the read represents
    * @param {string} encoding - The encoding to read the file with

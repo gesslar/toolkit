@@ -10,6 +10,7 @@
  * 4. Fluent setup: Glog.create().withName("App").withColours()
  * 5. Traditional logger: logger.debug("message", level)
  */
+import c from "@gesslar/colours";
 declare class Glog {
     #private;
     static logLevel: number;
@@ -429,9 +430,9 @@ declare class Glog {
     /**
      * Get access to the colours template function for instance usage
      *
-     * @returns {import('@gesslar/colours')} The colours template function from \@gesslar/colours
+     * @returns {typeof c} The colours template function from \@gesslar/colours
      */
-    get colours(): import('@gesslar/colours');
+    get colours(): typeof c;
     /**
      * Get a raw logger that outputs without name/tag formatting
      *

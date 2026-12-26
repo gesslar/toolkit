@@ -266,13 +266,6 @@ export default class DirectoryObject extends FS {
      */
     get isDirectory(): boolean;
     /**
-     * Resolves the link kind at this path.
-     *
-     * @private
-     * @returns {Promise<"none"|"symbolic"|null>} The link kind
-     */
-    private #directoryLinkType;
-    /**
      * Lists the contents of a directory, optionally filtered by a glob pattern.
      *
      * Returns FileObject and DirectoryObject instances. Symbolic links are
@@ -322,17 +315,6 @@ export default class DirectoryObject extends FS {
         files: Array<FileObject>;
         directories: Array<DirectoryObject>;
     }>;
-    /**
-     * Categorizes an array of Dirent objects into files and directories.
-     * Resolves symbolic links to their target type via `fs.stat()`. Broken
-     * symlinks (where the target does not exist) are categorized as files
-     * so they can be unlinked.
-     *
-     * @private
-     * @param {Array<import("node:fs").Dirent>} dirents - Directory entries to categorize
-     * @returns {Promise<{files: Array<FileObject>, directories: Array<DirectoryObject>}>} Categorized entries
-     */
-    private #categorize;
     /**
      * Ensures a directory exists, creating it if necessary.
      * Gracefully handles the case where the directory already exists.
@@ -394,17 +376,6 @@ export default class DirectoryObject extends FS {
      * @returns {Promise<boolean>} True if the directory exists, false otherwise
      */
     hasDirectory(dirname: string): Promise<boolean>;
-    /**
-     * Resolves a path as a child of this directory. Leading `..` segments and
-     * absolute roots (including other drives on Windows) are stripped so the
-     * result cannot escape. An absolute path already inside this directory is
-     * kept as-is.
-     *
-     * @private
-     * @param {string} supplied - The path to resolve under this directory
-     * @returns {string} The absolute path of the child
-     */
-    private #childPath;
     /**
      * Creates a new DirectoryObject by extending this directory's path.
      *

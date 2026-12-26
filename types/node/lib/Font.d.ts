@@ -52,52 +52,6 @@ export default class Font {
      */
     static getNerdFontFamilies(): Promise<Array<string>>;
     /**
-     * Strips font style suffixes from a font name.
-     *
-     * @param {string} fontName - The font name to clean.
-     * @returns {string} The font name without style suffixes.
-     * @private
-     */
-    private static #stripStyles;
-    /**
-     * Tests if a font name matches any Nerd Font naming patterns.
-     *
-     * @param {string} fontName - The font name to test.
-     * @param {Array<RegExp>} tests - Array of regex patterns to match against.
-     * @returns {boolean} True if the font name matches any pattern.
-     * @private
-     */
-    private static #isNerdFontName;
-    /**
-     * Finds Nerd Fonts on Windows by scanning system and user font directories.
-     *
-     * @returns {Promise<Array<string>>} Array of Nerd Font family names.
-     * @private
-     */
-    private static #findNerdFontsWindows;
-    /**
-     * Finds Nerd Fonts on macOS by scanning system and user font directories.
-     *
-     * @returns {Promise<Array<string>>} Array of Nerd Font family names.
-     * @private
-     */
-    private static #findNerdFontsMac;
-    /**
-     * Finds Nerd Fonts on Linux using the fc-list command.
-     *
-     * @returns {Promise<Array<string>>} Array of Nerd Font family names.
-     * @private
-     */
-    private static #findNerdFontsLinux;
-    /**
-     * Identifies Nerd Fonts from a list of font file objects.
-     *
-     * @param {Array<FileObject>} fileObjects - Array of FileObject instances representing font files.
-     * @returns {Array<string>} Sorted array of unique Nerd Font family names.
-     * @private
-     */
-    private static #identifyNerdFonts;
-    /**
      * Gets spinner animation frames appropriate for the current font environment.
      * Returns Unicode braille characters if Nerd Fonts are available,
      * otherwise returns ASCII fallback characters.
