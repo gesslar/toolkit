@@ -10,6 +10,15 @@ import Sass from "./Sass.js"
 import Util from "./Util.js"
 
 /**
+ * A single parsed entry of a type specification.
+ *
+ * @typedef {object} TypeSpecEntry
+ * @property {string} typeName - The capitalised type name (e.g., "String")
+ * @property {boolean} array - Whether the entry is an array type
+ * @property {number|false} mixed - The group number for an entry of a mixed array group such as "(string|number)[]", otherwise false
+ */
+
+/**
  * Type specification class for parsing and validating complex type definitions.
  * Supports union types, array types, and validation options.
  */
@@ -71,7 +80,7 @@ export default class TypeSpec {
   /**
    * Executes a provided function once for each type specification.
    *
-   * @param {(arg0: unknown) => void} callback - Function to execute for each spec
+   * @param {(spec: TypeSpecEntry, index: number, specs: ReadonlyArray<TypeSpecEntry>) => void} callback - Function to execute for each spec
    */
   forEach(callback) {
     this.#specs.forEach(callback)
@@ -80,7 +89,7 @@ export default class TypeSpec {
   /**
    * Tests whether all type specifications pass the provided test function.
    *
-   * @param {(arg0: unknown) => boolean} callback - Function to test each spec
+   * @param {(spec: TypeSpecEntry, index: number, specs: ReadonlyArray<TypeSpecEntry>) => unknown} callback - Function to test each spec
    * @returns {boolean} True if all specs pass the test
    */
   every(callback) {
@@ -90,7 +99,7 @@ export default class TypeSpec {
   /**
    * Tests whether at least one type specification passes the provided test function.
    *
-   * @param {(arg0: unknown) => boolean} callback - Function to test each spec
+   * @param {(spec: TypeSpecEntry, index: number, specs: ReadonlyArray<TypeSpecEntry>) => unknown} callback - Function to test each spec
    * @returns {boolean} True if at least one spec passes the test
    */
   some(callback) {
@@ -100,8 +109,8 @@ export default class TypeSpec {
   /**
    * Creates a new array with all type specifications that pass the provided test function.
    *
-   * @param {(arg0: unknown) => boolean} callback - Function to test each spec
-   * @returns {Array<unknown>} New array with filtered specs
+   * @param {(spec: TypeSpecEntry, index: number, specs: ReadonlyArray<TypeSpecEntry>) => unknown} callback - Function to test each spec
+   * @returns {Array<TypeSpecEntry>} New array with filtered specs
    */
   filter(callback) {
     return this.#specs.filter(callback)
@@ -110,8 +119,9 @@ export default class TypeSpec {
   /**
    * Creates a new array populated with the results of calling the provided function on every spec.
    *
-   * @param {(arg0: unknown) => unknown} callback - Function to call on each spec
-   * @returns {Array<unknown>} New array with mapped values
+   * @template T
+   * @param {(spec: TypeSpecEntry, index: number, specs: ReadonlyArray<TypeSpecEntry>) => T} callback - Function to call on each spec
+   * @returns {Array<T>} New array with mapped values
    */
   map(callback) {
     return this.#specs.map(callback)
@@ -120,9 +130,10 @@ export default class TypeSpec {
   /**
    * Executes a reducer function on each spec, resulting in a single output value.
    *
-   * @param {(arg0: unknown, arg1: unknown) => unknown} callback - Function to execute on each spec
-   * @param {unknown} initialValue - Initial value for the accumulator
-   * @returns {unknown} The final accumulated value
+   * @template T
+   * @param {(accumulator: T, spec: TypeSpecEntry, index: number, specs: ReadonlyArray<TypeSpecEntry>) => T} callback - Function to execute on each spec
+   * @param {T} initialValue - Initial value for the accumulator
+   * @returns {T} The final accumulated value
    */
   reduce(callback, initialValue) {
     return this.#specs.reduce(callback, initialValue)
@@ -131,8 +142,8 @@ export default class TypeSpec {
   /**
    * Returns the first type specification that satisfies the provided testing function.
    *
-   * @param {(arg0: unknown) => boolean} callback - Function to test each spec
-   * @returns {object|undefined} The first spec that matches, or undefined
+   * @param {(spec: TypeSpecEntry, index: number, specs: ReadonlyArray<TypeSpecEntry>) => unknown} callback - Function to test each spec
+   * @returns {TypeSpecEntry|undefined} The first spec that matches, or undefined
    */
   find(callback) {
     return this.#specs.find(callback)
