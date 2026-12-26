@@ -21,8 +21,6 @@
     "strictNullChecks": false,
     // Additional checks
     "skipLibCheck": true,
-    "esModuleInterop": true,
-    "allowSyntheticDefaultImports": true,
     "resolveJsonModule": true,
     // Emit settings
     "stripInternal": false,
