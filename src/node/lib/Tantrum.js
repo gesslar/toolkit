@@ -32,10 +32,13 @@ export default class Tantrum extends BrowserTantrum {
     if(isNested)
       Term.error()
 
-    Term.group(
+    // The label goes through Term.error so the whole report lands on stderr;
+    // a group's own label is printed to stdout.
+    Term.error(
       `${Term.terminalBracket(["error", "Tantrum Incoming"])} x${this.errors.length}\n` +
       this.message
     )
+    Term.group()
 
     if(this.trace.length > 0)
       Term.error(this.trace.join("\n"))

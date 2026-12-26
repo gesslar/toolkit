@@ -3,6 +3,7 @@ import {describe,it} from "node:test"
 import {stripVTControlCharacters} from "node:util"
 
 import {Sass} from "../../src/node/index.js"
+import {TestUtils} from "../helpers/test-utils.js"
 
 // Helpers for intercepting console output
 /**
@@ -142,5 +143,68 @@ describe("Sass", () => {
 
     trace.push("modified")
     assert.deepEqual(err.trace, ["test", "modified"]) // modified original
+  })
+
+  describe("report() streams", () => {
+    /**
+     * Runs a report in a child process and returns its plain-text streams.
+     *
+     * @param {string} body - Module source that calls report()
+     * @returns {{stdout: string, stderr: string}} The captured streams
+     */
+    const run = body => {
+      const {stdout, stderr, status} = TestUtils.runInChild(
+        `const {Sass} = toolkit\n${body}`
+      )
+
+      assert.equal(status, 0, stderr)
+
+      return {stdout, stderr: stripVTControlCharacters(stderr)}
+    }
+
+    it("report(false) writes the whole report to stderr", () => {
+      const {stdout, stderr} = run(
+        `Sass.new("Kaboom").addTrace("Context").report(false)`
+      )
+
+      assert.equal(stdout, "")
+      assert.match(stderr, /\[Something Went Wrong\]/)
+      assert.match(stderr, /Context/)
+      assert.match(stderr, /Kaboom/)
+    })
+
+    it("report(true) writes the whole report to stderr", () => {
+      const {stdout, stderr} = run(
+        `Sass.new("Kaboom").addTrace("Context").report(true)`
+      )
+
+      assert.equal(stdout, "")
+      assert.match(stderr, /\[Something Went Wrong\]/)
+      assert.match(stderr, /Kaboom/)
+      assert.match(stderr, /\[Nerd Victuals\]/)
+    })
+
+    it("a Sass cause is reported to stderr in nerd mode", () => {
+      const {stdout, stderr} = run(
+        `new Sass("outer", {cause: Sass.new("inner")}).report(true)`
+      )
+
+      assert.equal(stdout, "")
+      assert.match(stderr, /outer/)
+      assert.match(stderr, /\[Caused By\]/)
+      assert.match(stderr, /inner/)
+      assert.equal(stderr.match(/\[Something Went Wrong\]/g).length, 2)
+    })
+
+    it("a plain Error cause is reported to stderr in nerd mode", () => {
+      const {stdout, stderr} = run(
+        `Sass.new("top", new Error("root cause")).report(true)`
+      )
+
+      assert.equal(stdout, "")
+      assert.match(stderr, /\[Something Went Wrong\]/)
+      assert.match(stderr, /root cause/)
+      assert.match(stderr, /\[Rethrown From\]/)
+    })
   })
 })

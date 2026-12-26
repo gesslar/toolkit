@@ -3,6 +3,7 @@ import {describe, it} from "node:test"
 import {stripVTControlCharacters} from "node:util"
 
 import {Sass, Tantrum} from "../../src/node/index.js"
+import {TestUtils} from "../helpers/test-utils.js"
 
 // Helper for intercepting console output
 /**
@@ -260,5 +261,73 @@ describe("Tantrum", () => {
       }
     })
 
+  })
+
+  describe("report() streams", () => {
+    /**
+     * Runs a report in a child process and returns its plain-text streams.
+     *
+     * @param {string} body - Module source that calls report()
+     * @returns {{stdout: string, stderr: string}} The captured streams
+     */
+    const run = body => {
+      const {stdout, stderr, status} = TestUtils.runInChild(
+        `const {Sass, Tantrum} = toolkit\n${body}`
+      )
+
+      assert.equal(status, 0, stderr)
+
+      return {stdout, stderr: stripVTControlCharacters(stderr)}
+    }
+
+    const several = `[new Error("Thing 1 broke"), Sass.new("Thing 2 exploded")]`
+
+    it("report(false) writes the whole report to stderr", () => {
+      const {stdout, stderr} = run(
+        `Tantrum.new("Multiple things went wrong", ${several}).report(false)`
+      )
+
+      assert.equal(stdout, "")
+      assert.match(stderr, /\[Tantrum Incoming\] x2/)
+      assert.match(stderr, /Multiple things went wrong/)
+      assert.equal(stderr.match(/\[Something Went Wrong\]/g).length, 2)
+      assert.match(stderr, /Thing 1 broke/)
+      assert.match(stderr, /Thing 2 exploded/)
+    })
+
+    it("report(true) writes the whole report to stderr", () => {
+      const {stdout, stderr} = run(
+        `Tantrum.new("Multiple things went wrong", ${several}).report(true)`
+      )
+
+      assert.equal(stdout, "")
+      assert.match(stderr, /\[Tantrum Incoming\] x2/)
+      assert.equal(stderr.match(/\[Something Went Wrong\]/g).length, 2)
+      assert.equal(stderr.match(/\[Nerd Victuals\]/g).length, 2)
+      assert.match(stderr, /Thing 1 broke/)
+      assert.match(stderr, /Thing 2 exploded/)
+    })
+
+    it("a Tantrum with no errors reports to stderr", () => {
+      const {stdout, stderr} = run(
+        `Tantrum.new("No errors to report").report()`
+      )
+
+      assert.equal(stdout, "")
+      assert.match(stderr, /\[Tantrum Incoming\] x0/)
+      assert.match(stderr, /No errors to report/)
+    })
+
+    it("a nested Tantrum reports to stderr", () => {
+      const {stdout, stderr} = run(
+        `Tantrum.new("outer", [Tantrum.new("inner", ${several})]).report(true)`
+      )
+
+      assert.equal(stdout, "")
+      assert.equal(stderr.match(/\[Tantrum Incoming\]/g).length, 2)
+      assert.match(stderr, /outer/)
+      assert.match(stderr, /inner/)
+      assert.match(stderr, /Thing 2 exploded/)
+    })
   })
 })

@@ -1,7 +1,8 @@
+import {spawnSync} from "node:child_process"
 import fs from "node:fs/promises"
 import os from "node:os"
 import path from "node:path"
-import { fileURLToPath } from "node:url"
+import { fileURLToPath, pathToFileURL } from "node:url"
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
@@ -84,6 +85,30 @@ export class TestUtils {
         }
       }
     }
+  }
+
+  /**
+   * Run toolkit code in a child Node process and capture its real stdout and
+   * stderr separately. Use this when a test cares which stream output lands
+   * on, which patching console methods cannot show.
+   *
+   * @param {string} body - Module source to run. Everything exported by the
+   *   node build of the toolkit is available as `toolkit`.
+   * @returns {{stdout: string, stderr: string, status: number|null}} The
+   *   child's captured streams and exit status.
+   */
+  static runInChild(body) {
+    const index = pathToFileURL(
+      path.resolve(__dirname, "../../src/node/index.js")
+    ).href
+    const source = `import * as toolkit from ${JSON.stringify(index)}\n${body}`
+    const {stdout, stderr, status} = spawnSync(
+      process.execPath,
+      ["--input-type=module", "-e", source],
+      {encoding: "utf8"}
+    )
+
+    return {stdout, stderr, status}
   }
 
   /**
